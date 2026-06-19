@@ -68,8 +68,8 @@ export function createRecorder(options: { endpoint?: string; enabled?: boolean }
       frames,
     }
     const payload = JSON.stringify(snapshot, null, 2)
-    await flush(endpoint, payload)
     notify()
+    await flush(endpoint, payload)
   }
 
   function toggle() { recording ? void stop() : start() }

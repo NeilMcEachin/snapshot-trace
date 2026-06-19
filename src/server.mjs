@@ -36,7 +36,6 @@ export function createServer({ port = 7878, out = '/tmp/snapshot-trace.json' } =
       }
     })
   })
-  server._port = port
   return server
 }
 

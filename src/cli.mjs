@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // src/cli.mjs
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs'
 import { startFromArgv } from './server.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -37,7 +37,12 @@ export async function run(argv) {
   return 1
 }
 
-// Only auto-run when invoked directly (not when imported by tests).
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Only auto-run when invoked directly (incl. through the npm bin symlink),
+// not when imported by tests. Resolve argv[1] through realpath so the
+// .bin symlink (and macOS /tmp→/private/tmp) collapses before comparing.
+const invokedDirectly =
+  process.argv[1] &&
+  pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url
+if (invokedDirectly) {
   run(process.argv.slice(2)).then((code) => { if (code) process.exit(code) })
 }
