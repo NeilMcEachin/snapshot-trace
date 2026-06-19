@@ -1,0 +1,15 @@
+<script setup lang="ts">
+import { ref, onUnmounted } from 'vue'
+import { createRecorder } from 'snapshot-trace'
+
+const rec = createRecorder()
+const recording = ref(rec.isRecording())
+const off = rec.subscribe(() => { recording.value = rec.isRecording() })
+onUnmounted(off)
+</script>
+
+<template>
+  <button :style="{ color: recording ? 'red' : undefined }" @click="rec.toggle()">
+    {{ recording ? '■STOP' : '●REC' }}
+  </button>
+</template>

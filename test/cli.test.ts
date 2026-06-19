@@ -29,4 +29,15 @@ describe('cli', () => {
   it('unknown command returns non-zero', async () => {
     expect(await run(['frobnicate'])).not.toBe(0)
   })
+
+  it('skill output contains the setup + workflow sections', async () => {
+    let out = ''
+    const orig = process.stdout.write.bind(process.stdout)
+    ;(process.stdout as any).write = (s: string) => { out += s; return true }
+    await run(['skill'])
+    ;(process.stdout as any).write = orig
+    expect(out).toContain('One-time setup')
+    expect(out).toContain('The debugging loop')
+    expect(out).toContain('/tmp/snapshot-trace.json')
+  })
 })

@@ -1,0 +1,13 @@
+<!-- Plain-DOM REC button. Renders only in dev (createRecorder gates itself). -->
+<button id="snapshot-rec">●REC</button>
+<script type="module">
+  import { createRecorder } from 'snapshot-trace'
+  const rec = createRecorder()
+  const btn = document.getElementById('snapshot-rec')
+  const paint = () => {
+    btn.textContent = rec.isRecording() ? '■STOP' : '●REC'
+    btn.style.color = rec.isRecording() ? 'red' : ''
+  }
+  rec.subscribe(paint); paint()
+  btn.addEventListener('click', () => rec.toggle())
+</script>
