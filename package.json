@@ -1,0 +1,31 @@
+{
+  "name": "snapshot-trace",
+  "version": "0.1.0",
+  "description": "Framework-agnostic runtime diagnostic recorder whose output a coding agent reads directly.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "snapshot-trace": "./dist/cli.mjs" },
+  "main": "./dist/recorder.cjs",
+  "module": "./dist/recorder.js",
+  "types": "./dist/recorder.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/recorder.d.ts",
+      "import": "./dist/recorder.js",
+      "require": "./dist/recorder.cjs"
+    }
+  },
+  "files": ["dist", "skill", "templates", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}
