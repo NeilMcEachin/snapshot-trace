@@ -4,6 +4,10 @@
   "description": "Framework-agnostic runtime diagnostic recorder whose output a coding agent reads directly.",
   "type": "module",
   "license": "MIT",
+  "keywords": ["debugging", "diagnostics", "recorder", "tracing", "devtools", "ai", "agent", "vite", "framework-agnostic"],
+  "repository": { "type": "git", "url": "git+https://github.com/nachogames/snapshot-trace.git" },
+  "homepage": "https://github.com/nachogames/snapshot-trace#readme",
+  "bugs": { "url": "https://github.com/nachogames/snapshot-trace/issues" },
   "bin": { "snapshot-trace": "./dist/cli.mjs" },
   "main": "./dist/recorder.cjs",
   "module": "./dist/recorder.js",
@@ -19,7 +23,8 @@
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build && npm test"
   },
   "engines": { "node": ">=18" },
   "devDependencies": {
