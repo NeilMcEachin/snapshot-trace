@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { emit, createRecorder } from '../src/recorder'
+import { emit, createRecorder, resolveEnabled } from '../src/recorder'
 
 // jsdom-free: provide a minimal window
 beforeEach(() => {
@@ -108,5 +108,65 @@ describe('resolveEnabled (via createRecorder gating)', () => {
     const r = createRecorder()
     r.start()
     expect(r.isRecording()).toBe(true)
+  })
+})
+
+describe('resolveEnabled branches', () => {
+  const noVite = () => undefined as boolean | undefined
+  const origEnv = process.env.NODE_ENV
+
+  afterEach(() => {
+    process.env.NODE_ENV = origEnv
+    ;(globalThis as any).window = globalThis as any
+    delete (globalThis as any).window.location
+  })
+
+  it('explicit false → false', () => {
+    expect(resolveEnabled(false, noVite)).toBe(false)
+  })
+
+  it('explicit true → true', () => {
+    expect(resolveEnabled(true, noVite)).toBe(true)
+  })
+
+  it('devSignal true → true (bypasses other branches)', () => {
+    process.env.NODE_ENV = 'production'
+    expect(resolveEnabled(undefined, () => true)).toBe(true)
+  })
+
+  it('devSignal false → false (bypasses other branches)', () => {
+    delete process.env.NODE_ENV
+    expect(resolveEnabled(undefined, () => false)).toBe(false)
+  })
+
+  it('devSignal undefined + NODE_ENV=production → false (safety-critical)', () => {
+    process.env.NODE_ENV = 'production'
+    expect(resolveEnabled(undefined, noVite)).toBe(false)
+  })
+
+  it('devSignal undefined + NODE_ENV=development → true', () => {
+    process.env.NODE_ENV = 'development'
+    expect(resolveEnabled(undefined, noVite)).toBe(true)
+  })
+
+  it('devSignal undefined + no NODE_ENV + unknown hostname → false', () => {
+    delete process.env.NODE_ENV
+    ;(globalThis as any).window = globalThis as any
+    ;(globalThis as any).window.location = { hostname: 'example.com' }
+    expect(resolveEnabled(undefined, noVite)).toBe(false)
+  })
+
+  it('devSignal undefined + no NODE_ENV + hostname localhost → true', () => {
+    delete process.env.NODE_ENV
+    ;(globalThis as any).window = globalThis as any
+    ;(globalThis as any).window.location = { hostname: 'localhost' }
+    expect(resolveEnabled(undefined, noVite)).toBe(true)
+  })
+
+  it('devSignal undefined + no NODE_ENV + hostname 127.0.0.1 → true', () => {
+    delete process.env.NODE_ENV
+    ;(globalThis as any).window = globalThis as any
+    ;(globalThis as any).window.location = { hostname: '127.0.0.1' }
+    expect(resolveEnabled(undefined, noVite)).toBe(true)
   })
 })

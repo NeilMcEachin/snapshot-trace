@@ -83,7 +83,6 @@ export function createRecorder(options: { endpoint?: string; enabled?: boolean }
   }
 }
 
-// Placeholder; fully implemented in Task 3.
 async function flush(endpoint: string, payload: string): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.clipboard) {
     navigator.clipboard.writeText(payload).catch(() => {})
@@ -105,9 +104,9 @@ function viteDev(): boolean | undefined {
   }
 }
 
-function resolveEnabled(explicit?: boolean): boolean {
+export function resolveEnabled(explicit?: boolean, devSignal: () => boolean | undefined = viteDev): boolean {
   if (typeof explicit === 'boolean') return explicit
-  const vd = viteDev()
+  const vd = devSignal()
   if (typeof vd === 'boolean') return vd
   if (typeof process !== 'undefined' && process.env && process.env.NODE_ENV) {
     return process.env.NODE_ENV !== 'production'
