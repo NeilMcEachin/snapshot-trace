@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { emit, createRecorder } from '../src/recorder'
 
 // jsdom-free: provide a minimal window
@@ -65,5 +65,48 @@ describe('stop() flush', () => {
     r.start()
     await r.stop()
     expect(writeText).toHaveBeenCalledOnce()
+  })
+})
+
+describe('resolveEnabled (via createRecorder gating)', () => {
+  const origEnv = process.env.NODE_ENV
+  beforeEach(() => {
+    ;(globalThis as any).window = globalThis as any
+    delete (globalThis as any).__snapshotTraceBus
+    ;(globalThis as any).fetch = vi.fn().mockResolvedValue({ ok: true })
+  })
+  afterEach(() => { process.env.NODE_ENV = origEnv })
+
+  it('explicit enabled:false makes start a no-op', async () => {
+    const r = createRecorder({ enabled: false })
+    r.start()
+    expect(r.isRecording()).toBe(false)
+    emit('a:b', {})
+    await r.stop()
+    expect((globalThis as any).fetch).not.toHaveBeenCalled()
+  })
+
+  it('explicit enabled:true forces enabled', async () => {
+    process.env.NODE_ENV = 'production'
+    ;(globalThis as any).window.location = { hostname: 'example.com' }
+    const r = createRecorder({ enabled: true })
+    r.start()
+    expect(r.isRecording()).toBe(true)
+  })
+
+  it('enabled on localhost when no env signal resolves', () => {
+    delete process.env.NODE_ENV
+    ;(globalThis as any).window.location = { hostname: 'localhost' }
+    const r = createRecorder()
+    r.start()
+    expect(r.isRecording()).toBe(true)
+  })
+
+  it('enabled on 127.0.0.1 hostname', () => {
+    delete process.env.NODE_ENV
+    ;(globalThis as any).window.location = { hostname: '127.0.0.1' }
+    const r = createRecorder()
+    r.start()
+    expect(r.isRecording()).toBe(true)
   })
 })

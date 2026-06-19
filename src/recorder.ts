@@ -95,7 +95,23 @@ async function flush(endpoint: string, payload: string): Promise<void> {
   }
 }
 
-// Placeholder; fully implemented in Task 4.
+function viteDev(): boolean | undefined {
+  try {
+    // import.meta.env only exists under bundlers; guard for plain Node.
+    const env = (import.meta as unknown as { env?: { DEV?: boolean } }).env
+    return env ? Boolean(env.DEV) : undefined
+  } catch {
+    return undefined
+  }
+}
+
 function resolveEnabled(explicit?: boolean): boolean {
-  return explicit ?? true
+  if (typeof explicit === 'boolean') return explicit
+  const vd = viteDev()
+  if (typeof vd === 'boolean') return vd
+  if (typeof process !== 'undefined' && process.env && process.env.NODE_ENV) {
+    return process.env.NODE_ENV !== 'production'
+  }
+  const host = win()?.location?.hostname
+  return host === 'localhost' || host === '127.0.0.1'
 }
