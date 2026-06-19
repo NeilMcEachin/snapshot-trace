@@ -85,7 +85,14 @@ export function createRecorder(options: { endpoint?: string; enabled?: boolean }
 
 // Placeholder; fully implemented in Task 3.
 async function flush(endpoint: string, payload: string): Promise<void> {
-  await fetch(endpoint, { method: 'POST', body: payload })
+  if (typeof navigator !== 'undefined' && navigator.clipboard) {
+    navigator.clipboard.writeText(payload).catch(() => {})
+  }
+  try {
+    await fetch(endpoint, { method: 'POST', body: payload })
+  } catch {
+    // Listener not running (prod build / forgot to start it) — degrade silently.
+  }
 }
 
 // Placeholder; fully implemented in Task 4.

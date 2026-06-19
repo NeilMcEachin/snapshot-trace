@@ -39,3 +39,31 @@ describe('emit + recording', () => {
     expect(cb).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('stop() flush', () => {
+  beforeEach(() => {
+    ;(globalThis as any).window = globalThis as any
+    delete (globalThis as any).__snapshotTraceBus
+  })
+
+  it('does not throw when the listener is down (connection refused)', async () => {
+    ;(globalThis as any).fetch = vi.fn().mockRejectedValue(new Error('ECONNREFUSED'))
+    const r = createRecorder({ enabled: true })
+    r.start()
+    emit('x:y', {})
+    await expect(r.stop()).resolves.toBeUndefined()
+  })
+
+  it('writes the payload to clipboard when available', async () => {
+    ;(globalThis as any).fetch = vi.fn().mockResolvedValue({ ok: true })
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { clipboard: { writeText } },
+      writable: true,
+    })
+    const r = createRecorder({ enabled: true })
+    r.start()
+    await r.stop()
+    expect(writeText).toHaveBeenCalledOnce()
+  })
+})
