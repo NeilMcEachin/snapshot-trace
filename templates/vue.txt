@@ -4,12 +4,16 @@ import { createRecorder } from 'snapshot-trace'
 
 const rec = createRecorder()
 const recording = ref(rec.isRecording())
-const off = rec.subscribe(() => { recording.value = rec.isRecording() })
+const count = ref(rec.frameCount())
+const off = rec.subscribe(() => {
+  recording.value = rec.isRecording()
+  count.value = rec.frameCount()
+})
 onUnmounted(off)
 </script>
 
 <template>
   <button :style="{ color: recording ? 'red' : undefined }" @click="rec.toggle()">
-    {{ recording ? '■STOP' : '●REC' }}
+    {{ recording ? `■STOP (${count})` : '●REC' }}
   </button>
 </template>

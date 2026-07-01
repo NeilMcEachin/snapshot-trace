@@ -5,7 +5,7 @@
   const rec = createRecorder()
   const btn = document.getElementById('snapshot-rec')
   const paint = () => {
-    btn.textContent = rec.isRecording() ? '■STOP' : '●REC'
+    btn.textContent = rec.isRecording() ? `■STOP (${rec.frameCount()})` : '●REC'
     btn.style.color = rec.isRecording() ? 'red' : ''
   }
   rec.subscribe(paint); paint()

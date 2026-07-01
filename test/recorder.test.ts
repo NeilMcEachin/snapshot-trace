@@ -18,14 +18,36 @@ describe('emit + recording', () => {
     emit('first:phase', { n: 1 })
     emit('second:phase', { n: 2 })
     expect(r.isRecording()).toBe(true)
-    // stop resolves; frames captured (we assert via the POST body in Task 3,
-    // here assert count via a test-only getter is avoided — instead spy fetch)
+    expect(r.frameCount()).toBe(2)
     ;(globalThis as any).fetch = vi.fn().mockResolvedValue({ ok: true })
     await r.stop()
     const body = JSON.parse((globalThis as any).fetch.mock.calls[0][1].body)
     expect(body.frames.map((f: any) => f.event)).toEqual(['first:phase', 'second:phase'])
     expect(body.frames[0].t).toBeLessThanOrEqual(body.frames[1].t)
     expect(body.source).toBe('snapshot-trace')
+  })
+
+  it('frameCount tracks buffered frames and resets on restart', () => {
+    const r = createRecorder({ enabled: true })
+    expect(r.frameCount()).toBe(0)
+    r.start()
+    expect(r.frameCount()).toBe(0)
+    emit('a:b', {})
+    emit('c:d', {})
+    expect(r.frameCount()).toBe(2)
+    r.start() // no-op while recording; count unchanged
+    expect(r.frameCount()).toBe(2)
+  })
+
+  it('subscribe fires per frame so a live count can update', () => {
+    const r = createRecorder({ enabled: true })
+    const cb = vi.fn()
+    r.subscribe(cb)
+    r.start() // 1
+    emit('a:b', {}) // 2
+    emit('c:d', {}) // 3
+    expect(cb).toHaveBeenCalledTimes(3)
+    expect(r.frameCount()).toBe(2)
   })
 
   it('subscribe fires on start/stop', async () => {

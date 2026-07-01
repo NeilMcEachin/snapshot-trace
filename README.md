@@ -14,9 +14,28 @@ listener. Works on Vite, Next, webpack, CRA, or a static page.
 npm i -D snapshot-trace
 ```
 
-## Setup (the one manual step)
+## Setup
 
-Run the listener alongside your dev server:
+You need the listener running alongside your dev server. Pick one:
+
+### Vite (recommended)
+
+The plugin starts the listener in-process with your dev server — no second
+terminal, no orphaned process — and picks the next free port if `7878` is taken,
+telling the recorder where it landed:
+
+```ts
+// vite.config.ts
+import { snapshotTrace } from 'snapshot-trace/vite'
+
+export default defineConfig({
+  plugins: [snapshotTrace()], // apply: 'serve' — dev only
+})
+```
+
+### Any other setup
+
+Run the listener yourself:
 
 ```jsonc
 // package.json
@@ -28,7 +47,8 @@ npm run snapshot:serve   # second terminal
 ```
 
 Then add a ●REC button (Vue/React/vanilla snippets in `templates/`, or ask your
-AI — `npx snapshot-trace skill`). The recorder disables itself outside dev.
+AI — `npx snapshot-trace skill`). The button shows a live frame count while
+recording (`■STOP (7)`). The recorder disables itself outside dev.
 
 ## Use
 
@@ -38,6 +58,19 @@ emit('checkout:submit', { cartId, total })
 ```
 
 Click ●REC → reproduce → ■STOP. The snapshot lands at `/tmp/snapshot-trace.json`.
+
+### Recorder API
+
+`createRecorder(options?)` returns:
+
+| Method | Description |
+|---|---|
+| `start()` / `stop()` / `toggle()` | Control recording; `stop()` flushes the snapshot. |
+| `isRecording()` | Whether a recording is in progress. |
+| `frameCount()` | Frames buffered in the current (or just-finished) recording. |
+| `subscribe(cb)` | Fires on start/stop and on every frame, so a button can show a live count. Returns an unsubscribe fn. |
+
+`options.endpoint` defaults to the port the Vite plugin injected, else `http://localhost:7878/snapshot`.
 
 ## AI skill
 

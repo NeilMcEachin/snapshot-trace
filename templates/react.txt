@@ -4,9 +4,10 @@ import { createRecorder } from 'snapshot-trace'
 export function SnapshotRecButton() {
   const rec = useRef(createRecorder()).current
   const recording = useSyncExternalStore(rec.subscribe, rec.isRecording, () => false)
+  const count = useSyncExternalStore(rec.subscribe, rec.frameCount, () => 0)
   return (
     <button onClick={() => rec.toggle()} style={{ color: recording ? 'red' : undefined }}>
-      {recording ? '■STOP' : '●REC'}
+      {recording ? `■STOP (${count})` : '●REC'}
     </button>
   )
 }

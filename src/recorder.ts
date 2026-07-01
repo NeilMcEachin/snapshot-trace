@@ -5,6 +5,8 @@ export type Recorder = {
   stop(): Promise<void>
   toggle(): void
   isRecording(): boolean
+  /** Frames buffered in the current (or just-finished) recording. */
+  frameCount(): number
   subscribe(cb: () => void): () => void
 }
 
@@ -19,13 +21,23 @@ function win(): BusWindow | undefined {
   return typeof window !== 'undefined' ? (window as unknown as BusWindow) : undefined
 }
 
+// The Vite plugin injects this global when its listener falls back off 7878, so
+// the recorder can target the right port without the button passing an endpoint.
+declare const __SNAPSHOT_TRACE_PORT__: string | undefined
+
+function resolveEndpoint(explicit?: string): string {
+  if (explicit) return explicit
+  const port = typeof __SNAPSHOT_TRACE_PORT__ !== 'undefined' ? __SNAPSHOT_TRACE_PORT__ : '7878'
+  return `http://localhost:${port}/snapshot`
+}
+
 /** Drop anywhere in app code. No-ops unless a recorder is active and recording. */
 export function emit(event: string, detail?: unknown): void {
   win()?.__snapshotTraceBus?.(event, detail)
 }
 
 export function createRecorder(options: { endpoint?: string; enabled?: boolean } = {}): Recorder {
-  const endpoint = options.endpoint ?? 'http://localhost:7878/snapshot'
+  const endpoint = resolveEndpoint(options.endpoint)
   const enabled = resolveEnabled(options.enabled)
 
   let recording = false
@@ -40,6 +52,7 @@ export function createRecorder(options: { endpoint?: string; enabled?: boolean }
     bus = (event, detail) => {
       if (!recording) return
       frames.push({ t: Date.now() - startTs, event, detail })
+      notify()
     }
     const w = win()
     if (w) w.__snapshotTraceBus = bus
@@ -79,6 +92,7 @@ export function createRecorder(options: { endpoint?: string; enabled?: boolean }
     stop,
     toggle,
     isRecording: () => recording,
+    frameCount: () => frames.length,
     subscribe(cb) { subs.add(cb); return () => subs.delete(cb) },
   }
 }

@@ -2,7 +2,7 @@ import { defineConfig } from 'tsup'
 import { copyFileSync, mkdirSync } from 'node:fs'
 
 export default defineConfig({
-  entry: { recorder: 'src/recorder.ts' },
+  entry: { recorder: 'src/recorder.ts', vite: 'src/vite.ts' },
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
